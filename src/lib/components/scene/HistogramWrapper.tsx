@@ -154,6 +154,10 @@ export default function HistogramWrapper({ id }: HistogramWrapperProps) {
   // JSROOT needs the untransformed mesh bounds so drag-end scaling can be applied correctly.
   const jsrootBaseBounds = useRef<ObjectBounds | null>(null);
   const nestedHistogram = useRef<SyncablePainter | null>(null);
+  // The tree the nested painter was built for. A different generation is a different tree, so the painter
+  // is rebuilt rather than updated in place: `updateHistogram` keeps meshes and the pointer of the old
+  // tree, which renders a second run's drawing on top of the first one's geometry.
+  const nestedGeneration = useRef<number | undefined>(undefined);
   const retiredPainters = useRef(new WeakSet<object>());
   const pendingPainters = useRef(new WeakSet<object>());
   const jsrootMeshObject = useRef<THREE.Object3D | null>(null);
@@ -705,6 +709,14 @@ export default function HistogramWrapper({ id }: HistogramWrapperProps) {
         try {
           const isJsroot = histo?.opts?.render === "jsroot";
           setIsJsrootRenderer(isJsroot);
+
+          // A new generation is a different tree: rebuild the native painter instead of updating the old
+          // one, whose meshes and pointer belong to the tree that is gone (a second run otherwise draws
+          // over the first one's geometry). A redraw of the same tree keeps its drill position.
+          const generation = (histo?.opts as { generation?: number } | undefined)?.generation;
+          const treeChanged = generation !== undefined && nestedGeneration.current !== generation;
+          nestedGeneration.current = generation;
+          if (!isJsroot && treeChanged) retireNested();
 
           if (isJsroot) {
             clearNestedHistogramFunctions(id);
