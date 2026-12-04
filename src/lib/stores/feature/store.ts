@@ -4,6 +4,7 @@ import { env } from "../../utils/env";
 export enum FeatureKey {
   DuplicateWindow = "duplicateWindow",
   FloatingFloor = "floatingFloor",
+  Chat = "chat",
 }
 
 type Feature = {
@@ -25,6 +26,14 @@ const initialFeatureList: Feature[] = [
     key: FeatureKey.DuplicateWindow,
     label: "Duplicate Window",
     isEnabled: env("VITE_NDMVR_DUPLICATE_WINDOW_ENABLED"),
+    isVRFeature: true,
+    isDesktopFeature: true,
+  },
+
+  {
+    key: FeatureKey.Chat,
+    label: "Chat",
+    isEnabled: env("VITE_NDMVR_CHAT_ENABLED"),
     isVRFeature: true,
     isDesktopFeature: true,
   },
