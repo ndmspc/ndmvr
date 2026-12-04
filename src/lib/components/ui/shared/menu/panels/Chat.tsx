@@ -151,8 +151,7 @@ export default function Chat() {
   }, [message]);
 
   return (
-    <Container classList={["menuContainer"]} width={PANEL_SIZE.width} height={PANEL_SIZE.height}>
-      <Text classList={["menuHeader"]}>Chat</Text>
+    <Container width={PANEL_SIZE.width} height={PANEL_SIZE.height} flexDirection="column">
       <ChatMessageList messages={messages} />
       <ChatComposer value={message} onValueChange={setMessage} onSend={sendMessage} />
     </Container>
@@ -178,12 +177,15 @@ const ChatMessageList = memo(function ChatMessageList({ messages }: ChatMessageL
     if (!container) return;
 
     const [scrollLeft, scrollTop] = container.scrollPosition.value;
-    const maxScrollTop = stickToBottom.current
-      ? (container.maxScrollPosition.value[1] ?? 0)
-      : scrollTop;
-    if (scrollLeft === 0 && scrollTop === maxScrollTop) return;
+    const maxScrollTop = container.maxScrollPosition.value[1] ?? 0;
 
-    container.scrollPosition.value = [0, maxScrollTop];
+    // The range is 0 until the content is measured; acting on it makes the bar jump.
+    if (maxScrollTop <= 0) return;
+
+    const targetScrollTop = stickToBottom.current ? maxScrollTop : scrollTop;
+    if (scrollLeft === 0 && scrollTop === targetScrollTop) return;
+
+    container.scrollPosition.value = [0, targetScrollTop];
   });
 
   return (
