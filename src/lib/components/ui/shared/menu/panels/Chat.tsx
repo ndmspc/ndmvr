@@ -98,16 +98,40 @@ type ChatMessageEntry = {
   isOwn: boolean;
 };
 
-const MOCK_RESPONSES = [
-  "Mock response.",
-  "Mock response.",
-  "Mock response.",
-  "Mock response.",
-  "Mock response.",
-  "Mock response.",
-  "Mock response.",
-  "Mock response.",
-];
+const MOCK_MARKDOWN = `# Assistant reply
+
+This is a **bold** statement and this is *emphasised* text. Inline \`code\` stands out, and here is a [link](https://example.com/path).
+
+## Lists
+
+- First bullet with **bold** text
+- Second bullet long enough to wrap onto the next line so we can inspect wrapping inside the bubble
+- Third bullet with \`inline code\`
+
+1. First numbered item
+2. Second numbered item
+3. Third numbered item that is deliberately long to check how wrapping behaves across lines
+
+## Code
+
+\`\`\`ts
+const greeting = "hello";
+function wrap(text: string) {
+  return text.repeat(3);
+}
+\`\`\`
+
+> A blockquote that is also fairly long so we can inspect how it wraps inside the bubble.
+
+### Deep heading
+
+A final short paragraph.
+
+---
+
+Trailing text after a horizontal rule.`;
+
+const MOCK_RESPONSES = [MOCK_MARKDOWN];
 
 const MOCK_REPLY_DELAY_MS = 700;
 
