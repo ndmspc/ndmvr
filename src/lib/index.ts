@@ -94,6 +94,22 @@ export type {
   HistogramSizeMm,
 } from "./export/histogramExport.ts";
 
+export {
+  clearHistogramPad,
+  handleMessage,
+  readHistogramPad,
+  showHistogramPad,
+  showHistogramPads,
+} from "./stores/histogramWorkspace/handleMessage.ts";
+export type {
+  HistogramMessageContext,
+  HistogramDrawingOptions,
+} from "./stores/histogramWorkspace/handleMessage.ts";
+export {
+  getHistogramScenePads,
+  type HistogramMessagePad,
+} from "./stores/histogramWorkspace/messageDrawing.ts";
+
 // Export types for component props
 export type { NdmspcEnvProps } from "./components/env/NdmspcEnv.tsx";
 export type { BrowserConfig } from "./components/ui/shared/browser/BrowserContent.tsx";

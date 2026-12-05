@@ -8,7 +8,6 @@ import { useXR } from "@react-three/xr";
 import {
   configSubjectGet,
   HistogramJsrootClass,
-  type HistogramData,
   histogramSubjectGet,
   functionSubjectGet,
   THnPainter,
@@ -42,7 +41,11 @@ import {
   registerHistogramExportSource,
   unregisterHistogramExportSource,
 } from "../../export/histogramExport";
-import { activateHistogramPad, prepareHistogramPadState } from "../../stores/histogramWorkspace";
+import {
+  activateHistogramPad,
+  prepareHistogramPadState,
+  type HistogramData,
+} from "../../stores/histogramWorkspace";
 
 export interface HistogramWrapperProps {
   id: string;
@@ -157,7 +160,7 @@ export default function HistogramWrapper({ id }: HistogramWrapperProps) {
   // The tree the nested painter was built for. A different generation is a different tree, so the painter
   // is rebuilt rather than updated in place: `updateHistogram` keeps meshes and the pointer of the old
   // tree, which renders a second run's drawing on top of the first one's geometry.
-  const nestedGeneration = useRef<number | undefined>(undefined);
+  const nestedTree = useRef<unknown>(undefined);
   const retiredPainters = useRef(new WeakSet<object>());
   const pendingPainters = useRef(new WeakSet<object>());
   const jsrootMeshObject = useRef<THREE.Object3D | null>(null);
@@ -713,10 +716,11 @@ export default function HistogramWrapper({ id }: HistogramWrapperProps) {
           // A new generation is a different tree: rebuild the native painter instead of updating the old
           // one, whose meshes and pointer belong to the tree that is gone (a second run otherwise draws
           // over the first one's geometry). A redraw of the same tree keeps its drill position.
-          const generation = (histo?.opts as { generation?: number } | undefined)?.generation;
-          const treeChanged = generation !== undefined && nestedGeneration.current !== generation;
-          nestedGeneration.current = generation;
-          if (!isJsroot && treeChanged) retireNested();
+          if (!isJsroot) {
+            const tree = histo?.opts?.treeIdentity ?? histo?.opts?.generation;
+            if (nestedTree.current !== tree) retireNested();
+            nestedTree.current = tree;
+          }
 
           if (isJsroot) {
             clearNestedHistogramFunctions(id);
