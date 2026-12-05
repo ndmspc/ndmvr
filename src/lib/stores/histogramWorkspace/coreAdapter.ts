@@ -5,7 +5,7 @@ import {
   type HistogramData,
   type HistogramPad,
   type HistogramPadState,
-} from "./state";
+} from "./state.ts";
 
 type CoreConfigValue = {
   config?: {
@@ -113,5 +113,5 @@ export function publishPadState(padId: string, state: HistogramPadState) {
 }
 
 export function publishHistogram(histogram: HistogramData) {
-  histogramSubjectGet().next(histogram);
+  return histogramSubjectGet().next(histogram);
 }
